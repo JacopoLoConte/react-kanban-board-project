@@ -1,10 +1,12 @@
 import React from "react";
 import TaskForm from "./components/TaskForm";
 import Columns from "./components/Columns";
-import "./style.css";
+import UserProfile from "./components/UserProfile";
+import LoginPage from "./components/LoginPage";
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, where } from "firebase/firestore";
 import { db, auth, googleProvider } from "./firebase";
-import { getAuth, signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth"
+import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth"
+import "./style.css";
 
 export const AppContext = React.createContext();
 
@@ -49,8 +51,8 @@ export default function App() {
         }
     }
 
+    //listener per capire quando un utente entra o esce
     React.useEffect(() => {
-        //listener per capire quando un utente entra o esce
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             setCurrentUser(user)
             setLoading(false)
@@ -95,7 +97,7 @@ export default function App() {
         }
     }
 
-    console.log(tasks);
+    // conditional rendering
 
     if(loading) {
         return (
@@ -103,38 +105,24 @@ export default function App() {
         )
     }
 
-    if(!currentUser) {
-        return (
-            <div className="login-container">
-                <h1>Kanban Board</h1>
-                <p>Login do set up your personal tasks.</p>
-                <button className="login-btn" onClick={handleLogin}>
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" />
-                    Log in with Google
-                </button>
-            </div>
-        )
-        
-    }
-
     return (
-        <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask }}>
-            <div className="app-container">
-                <div className="header-container">
-                    <div className="user-profile">
-                        <img src={currentUser.photoURL} alt={currentUser.displayName} />
-                        <h3 className="user-name">{currentUser.displayName}</h3>
-                        <button className="logout-btn" onClick={handleLogout}>Logout</button>
+        <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser }}>
+            {
+            currentUser ? 
+                <div className="app-container">
+                    <div className="header-container">
+                        <UserProfile />
+                        <h1>Kanban Board</h1>
+                        <TaskForm onAddTask={handleAddTask} />
                     </div>
-                    <h1>Kanban Board</h1>
-                    <TaskForm onAddTask={handleAddTask} />
-                </div>
-                <div className="tasks-container">
-                    <Columns title="To do" statusClass="to-do" />
-                    <Columns title="In progress" statusClass="in-progress" />
-                    <Columns title="Done" statusClass="done" />
-                </div>
-            </div>
+                    <div className="tasks-container">
+                        <Columns title="To do" statusClass="to-do" />
+                        <Columns title="In progress" statusClass="in-progress" />
+                        <Columns title="Done" statusClass="done" />
+                    </div>
+                </div> :
+                <LoginPage />
+            }
         </AppContext.Provider>
     )
 }
