@@ -1,4 +1,5 @@
 import React from "react";
+import { Container, Row, Col } from "react-bootstrap";
 import TaskForm from "./components/TaskForm";
 import Columns from "./components/Columns";
 import UserProfile from "./components/UserProfile";
@@ -101,28 +102,65 @@ export default function App() {
 
     if(loading) {
         return (
-            <h1>Loading...</h1>
+            <main className="min-vh-100 d-flex align-items-center justify-content-center bg-body-tertiary">
+                <div className="text-center" role="status">
+                    <span className="spinner-border text-primary" aria-hidden="true" />
+                    <p className="mt-3 mb-0 text-body-secondary">Loading your board...</p>
+                </div>
+            </main>
         )
     }
 
     return (
         <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser }}>
-            {
-            currentUser ? 
-                <div className="app-container">
-                    <div className="header-container">
-                        <UserProfile />
-                        <h1>Kanban Board</h1>
-                        <TaskForm onAddTask={handleAddTask} />
-                    </div>
-                    <div className="tasks-container">
-                        <Columns title="To do" statusClass="to-do" />
-                        <Columns title="In progress" statusClass="in-progress" />
-                        <Columns title="Done" statusClass="done" />
-                    </div>
-                </div> :
+            {currentUser ? (
+                <div className="min-vh-100 bg-body-tertiary">
+                    <header className="bg-white border-bottom shadow-sm">
+                        <Container fluid="xxl" className="py-5">
+                            <Row className="align-items-center gy-4">
+                                <Col xs={12} lg={4}>
+                                    <UserProfile />
+                                </Col>
+                                <Col xs={12} lg={4} className="order-first order-lg-0 text-center">
+                                    <p className="small text-primary fw-semibold text-uppercase mb-1">Personal workspace</p>
+                                    <h1 className="h3 fw-bold mb-0">Kanban Board</h1>
+                                </Col>
+                                <Col xs={12} lg={4}>
+                                    <TaskForm onAddTask={handleAddTask} />
+                                </Col>
+                            </Row>
+                        </Container>
+                    </header>
+
+                    <main>
+                        <Container fluid="xxl" className="py-4 py-lg-5">
+                            <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
+                                <div>
+                                    <p className="small text-body-secondary text-uppercase fw-semibold mb-1">Stay focused</p>
+                                    <h2 className="h4 fw-bold mb-0">Your tasks</h2>
+                                </div>
+                                <span className="badge rounded-pill bg-white text-body border px-3 py-2">
+                                    {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
+                                </span>
+                            </div>
+
+                            <Row className="g-3 g-lg-4">
+                                <Col xs={12} lg={4}>
+                                    <Columns title="To do" statusClass="to-do" />
+                                </Col>
+                                <Col xs={12} lg={4}>
+                                    <Columns title="In progress" statusClass="in-progress" />
+                                </Col>
+                                <Col xs={12} lg={4}>
+                                    <Columns title="Done" statusClass="done" />
+                                </Col>
+                            </Row>
+                        </Container>
+                    </main>
+                </div>
+            ) : (
                 <LoginPage />
-            }
+            )}
         </AppContext.Provider>
     )
 }

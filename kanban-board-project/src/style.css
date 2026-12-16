@@ -1,4 +1,6 @@
-* {
+
+
+/** {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -6,7 +8,7 @@
 
 body {
     font-family: 'DM Serif Display', Arial, Helvetica, sans-serif;
-    letter-spacing: 1px;
+    letter-spacing: 1.5px;
     color: #f1f1f1;
     background-color: #0f0f1e;
 }
@@ -254,7 +256,7 @@ body {
     }
 
     .task-form > input {
-        flex: 1;                /* L'input occupa tutto lo spazio disponibile */
+        flex: 1;                
         min-width: 200px;
     }
 
