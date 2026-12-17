@@ -1,5 +1,7 @@
 import React from "react";
 import { AppContext } from "../App";
+import ModifyModal from "./ModifyModal";
+import DeleteBtn from "./DeleteBtn";
 import { Badge, Button, Card, Image } from "react-bootstrap";
 import binIcon from "../assets/bin-svgrepo-com.svg";
 
@@ -76,17 +78,12 @@ export default function TaskCard({ task }) {
                                 Done
                             </Button>
                         )}
+
+                        <ModifyModal task={task} />
+
                     </div>
 
-                    <Button
-                        variant="danger"
-                        size="sm"
-                        aria-label={`Delete task: ${task.text}`}
-                        onClick={() => handleDeleteTask(task.id)}
-                    
-                    >
-                        <Image src={binIcon} alt="" className="delete-icon" width="25"/>
-                    </Button>
+                    <DeleteBtn task={task} />
                 </div>
             </Card.Body>
         </Card>

@@ -1,9 +1,9 @@
 import React from "react";
 import { Container, Row, Col } from "react-bootstrap";
-import TaskForm from "./components/TaskForm";
 import Columns from "./components/Columns";
 import UserProfile from "./components/UserProfile";
 import LoginPage from "./components/LoginPage";
+import TaskModal from "./components/TaskModal";
 import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, where } from "firebase/firestore";
 import { db, auth, googleProvider } from "./firebase";
 import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth"
@@ -15,6 +15,7 @@ export default function App() {
     const [tasks, setTasks] = React.useState([]);
     const [currentUser, setCurrentUser] = React.useState(null)
     const [loading, setLoading] = React.useState(true)
+
 
     // funzione per aggiungere un task al database Firestore
     const handleAddTask = async (text) => {
@@ -39,6 +40,17 @@ export default function App() {
             });
         } catch (error) {
             console.error("Error updating document: ", error);
+        }
+    }
+    // funzione per modificare il testo della task
+    const handleModifyTask = async (taskId, newText) => {
+        try {
+            const taskRef = doc(db, "tasks", taskId);
+            await updateDoc(taskRef, {
+                text: newText
+            })
+        } catch (err) {
+            console.error("Error updating document: ", err)
         }
     }
 
@@ -112,7 +124,7 @@ export default function App() {
     }
 
     return (
-        <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser }}>
+        <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser, handleModifyTask }}>
             {currentUser ? (
                 <div className="min-vh-100 bg-body-tertiary">
                     <header className="bg-white border-bottom shadow-sm">
@@ -125,9 +137,7 @@ export default function App() {
                                     <p className="small text-primary fw-semibold text-uppercase mb-1">Personal workspace</p>
                                     <h1 className="h3 fw-bold mb-0">Kanban Board</h1>
                                 </Col>
-                                <Col xs={12} lg={4}>
-                                    <TaskForm onAddTask={handleAddTask} />
-                                </Col>
+                                
                             </Row>
                         </Container>
                     </header>
@@ -137,7 +147,10 @@ export default function App() {
                             <div className="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-4">
                                 <div>
                                     <p className="small text-body-secondary text-uppercase fw-semibold mb-1">Stay focused</p>
-                                    <h2 className="h4 fw-bold mb-0">Your tasks</h2>
+                                    <div className="d-flex align-items-center gap-3">
+                                        <h2 className="h4 fw-bold mb-0">Your tasks</h2>
+                                        <TaskModal />
+                                    </div>
                                 </div>
                                 <span className="badge rounded-pill bg-white text-body border px-3 py-2">
                                     {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
@@ -164,3 +177,10 @@ export default function App() {
         </AppContext.Provider>
     )
 }
+
+
+/*
+<Col xs={12} lg={4}>
+    <TaskForm onAddTask={handleAddTask} />
+</Col>
+*/
