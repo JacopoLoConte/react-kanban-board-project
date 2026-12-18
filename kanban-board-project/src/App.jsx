@@ -16,7 +16,7 @@ export default function App() {
     const [currentUser, setCurrentUser] = React.useState(null)
     const [loading, setLoading] = React.useState(true)
     const today = new Date().toISOString().slice(0, 10)
-    
+
     const [date, setDate] = React.useState(today);
     const expiredTasks = tasks.some(task => task.expiresAt ? task.expiresAt.toDate().toISOString().slice(0, 10) < today : false)
 
@@ -67,7 +67,7 @@ export default function App() {
             console.error("Error deleting document: ", error);
         }
     }
-    //listener per controllare le task in via di scadenza
+    //listener per controllare le task in via di scadenza ogni mezzora
     React.useEffect(() => {
         const handleTaskExpirationStatus = () => {
             const getToday = new Date().toISOString().slice(0, 10)
@@ -83,7 +83,7 @@ export default function App() {
         }
         handleTaskExpirationStatus()
         const intervalId = setInterval(
-            handleTaskExpirationStatus, 60 * 1000
+            handleTaskExpirationStatus, 30 * 60 * 1000
         )
         return () => clearInterval(intervalId)
     }, [tasks])
