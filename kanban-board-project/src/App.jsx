@@ -4,7 +4,7 @@ import Columns from "./components/Columns";
 import UserProfile from "./components/UserProfile";
 import LoginPage from "./components/LoginPage";
 import TaskModal from "./components/TaskModal";
-import { collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, where } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, Timestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, where } from "firebase/firestore";
 import { db, auth, googleProvider } from "./firebase";
 import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth"
 import "./style.css";
@@ -15,15 +15,19 @@ export default function App() {
     const [tasks, setTasks] = React.useState([]);
     const [currentUser, setCurrentUser] = React.useState(null)
     const [loading, setLoading] = React.useState(true)
-
+    const today = new Date().toISOString().slice(0, 10)
+    
+    const [date, setDate] = React.useState(today);
+    const expiredTasks = tasks.some(task => task.expiresAt ? task.expiresAt.toDate().toISOString().slice(0, 10) < today : false)
 
     // funzione per aggiungere un task al database Firestore
-    const handleAddTask = async (text) => {
+    const handleAddTask = async (text, expiration) => {
         try {
             await addDoc(collection(db, "tasks"), {
                 text: text,
                 status: "to-do",
                 createdAt: serverTimestamp(),
+                expiresAt: Timestamp.fromDate(new Date(expiration)),
                 userId: currentUser.uid
             })
         } catch (error) {
@@ -63,6 +67,26 @@ export default function App() {
             console.error("Error deleting document: ", error);
         }
     }
+    //listener per controllare le task in via di scadenza
+    React.useEffect(() => {
+        const handleTaskExpirationStatus = () => {
+            const getToday = new Date().toISOString().slice(0, 10)
+            const filteredTasks = tasks.filter(task => 
+                task.expiresAt &&
+                task.expiresAt.toDate().toISOString().slice(0, 10) < getToday &&
+                task.status !== "expired"
+            )
+
+            if(filteredTasks.length > 0) {
+                filteredTasks.forEach(task => handleUpdateTaskStatus(task.id, "expired"))
+            }
+        }
+        handleTaskExpirationStatus()
+        const intervalId = setInterval(
+            handleTaskExpirationStatus, 60 * 1000
+        )
+        return () => clearInterval(intervalId)
+    }, [tasks])
 
     //listener per capire quando un utente entra o esce
     React.useEffect(() => {
@@ -124,7 +148,7 @@ export default function App() {
     }
 
     return (
-        <AppContext.Provider value={{ tasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser, handleModifyTask }}>
+        <AppContext.Provider value={{ tasks, today, date, setDate, expiredTasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser, handleModifyTask }}>
             {currentUser ? (
                 <div className="min-vh-100 bg-body-tertiary">
                     <header className="bg-white border-bottom shadow-sm">
@@ -167,6 +191,12 @@ export default function App() {
                                 <Col xs={12} lg={4}>
                                     <Columns title="Done" statusClass="done" />
                                 </Col>
+                                { expiredTasks && 
+                                    <Col xs={12} lg={4}>
+                                        <Columns title="Expired" statusClass="expired"/>
+                                    </Col>
+                                
+                                }
                             </Row>
                         </Container>
                     </main>

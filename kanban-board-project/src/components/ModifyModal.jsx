@@ -1,9 +1,10 @@
 import { Button, Modal, Form } from "react-bootstrap"
 import { useState, useContext } from "react";
 import { AppContext } from "../App";
+import StatusBtn from "./StatusBtn";
 
 export default function ModifyModal({ task }) {
-    const { handleModifyTask } = useContext(AppContext)
+    const { handleModifyTask, handleUpdateTaskStatus, today, date, setDate } = useContext(AppContext)
     const [show, setShow] = useState(false);
     const [text, setText] = useState(task.text)
 
@@ -13,6 +14,8 @@ export default function ModifyModal({ task }) {
         handleModifyTask(taskId, newText)
         showSetter(false)
     }
+
+    const isDisabled = date === today ? true : false
 
     return (
         <>
@@ -24,10 +27,12 @@ export default function ModifyModal({ task }) {
                 Modify
             </Button>
             <Modal show={show} onHide={handleClose}>
-                <Modal.Header closeButton>
+                <Modal.Header closeButton >
                 <Modal.Title>Modify Task</Modal.Title>
+                
                 </Modal.Header>
-                <Modal.Body>
+                <Modal.Body className="d-flex flex-column gap-2">
+                    {task.status === "expired" && <p className="text-danger">The current task is expired, please select a new expiration date first.</p>}
                     <Form.Control
                         type="text"
                         aria-label="Modify task"
@@ -35,6 +40,34 @@ export default function ModifyModal({ task }) {
                         value={text}
                         onChange={(e) => setText(e.target.value)}
                     />
+                    <Form.Control
+                        type="date"
+                        aria-label="New expiration date"
+                        min={today}
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                    />
+                    <h5>Where would you like to move the task to?</h5>
+                    <StatusBtn
+                        status="to-do"
+                        updaterFunc={handleUpdateTaskStatus}
+                        taskId={task.id}
+                        disabled={isDisabled}
+                    />
+                    <StatusBtn
+                        status="in-progress"
+                        updaterFunc={handleUpdateTaskStatus}
+                        taskId={task.id}
+                        disabled={isDisabled}
+                    />
+                    <StatusBtn
+                        status="done"
+                        updaterFunc={handleUpdateTaskStatus}
+                        taskId={task.id}
+                        disabled={isDisabled}
+                    />
+
+
                 </Modal.Body>
                 <Modal.Footer>
                 <Button variant="secondary" onClick={handleClose}>

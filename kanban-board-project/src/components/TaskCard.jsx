@@ -2,12 +2,22 @@ import React from "react";
 import { AppContext } from "../App";
 import ModifyModal from "./ModifyModal";
 import DeleteBtn from "./DeleteBtn";
-import { Badge, Button, Card, Image } from "react-bootstrap";
-import binIcon from "../assets/bin-svgrepo-com.svg";
+import { Badge, Button, Card } from "react-bootstrap";
+import StatusBtn from "./StatusBtn";
+
 
 export default function TaskCard({ task }) {
-    const { handleUpdateTaskStatus, handleDeleteTask } = React.useContext(AppContext);
-        
+    const { handleUpdateTaskStatus } = React.useContext(AppContext)
+    
+    const handleFormatExpirationDate = (timestamp) => {
+        if(!timestamp) return ""
+        const date = timestamp.toDate()
+        const day = String(date.getUTCDate()).padStart(2, "0")
+        const month = String(date.getUTCMonth() + 1).padStart(2, "0")
+        const year = date.getUTCFullYear()
+        return `${day}-${month}-${year}`
+    }
+    
     // Function that returns a personalised formatted date
     const handleFormatDate = (timestamp) => {
         if (!timestamp) return "";
@@ -25,8 +35,9 @@ export default function TaskCard({ task }) {
     const statusDetails = {
         "to-do": { label: "To do", variant: "primary" },
         "in-progress": { label: "In progress", variant: "warning" },
-        done: { label: "Done", variant: "success" },
-    }[task.status] || { label: task.status, variant: "secondary" };
+        "done": { label: "Done", variant: "success" },
+        "expired": { label: "Expired", variant: "secondary" }
+    }[task.status]
 
     return (
         <Card className="task-card border-0 shadow-sm">
@@ -40,43 +51,32 @@ export default function TaskCard({ task }) {
                     </small>
                 </div>
                 <Card.Text className="text-break mb-0">{task.text}</Card.Text>
+                <Card.Text className="text-break mb-0">Expiration date: {handleFormatExpirationDate(task.expiresAt)} </Card.Text>
 
                 <div className="task-actions d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-3 border-top">
                     <div className="move-actions d-flex flex-wrap gap-2">
-                        {task.status !== "to-do" && (
-                            <Button
-                                variant="outline-secondary"
-                                size="sm"
-                                onClick={() =>
-                                    handleUpdateTaskStatus(task.id, "to-do")
-                                }
-                            >
-                                To Do
-                            </Button>
+                        {task.status !== "expired" && task.status !== "to-do" && (
+                            <StatusBtn
+                                status="to-do"
+                                updaterFunc={handleUpdateTaskStatus}
+                                taskId={task.id}
+                            />
                         )}
 
-                        {task.status !== "in-progress" && (
-                            <Button
-                                variant="outline-secondary"
-                                size="sm"
-                                onClick={() =>
-                                    handleUpdateTaskStatus(task.id, "in-progress")
-                                }
-                            >
-                                In Progress
-                            </Button>
+                        {task.status !== "expired" && task.status !== "in-progress" && (
+                            <StatusBtn
+                                status="in-progress"
+                                updaterFunc={handleUpdateTaskStatus}
+                                taskId={task.id}
+                            />
                         )}
 
-                        {task.status !== "done" && (
-                            <Button
-                                variant="outline-secondary"
-                                size="sm"
-                                onClick={() =>
-                                    handleUpdateTaskStatus(task.id, "done")
-                                }
-                            >
-                                Done
-                            </Button>
+                        {task.status !== "expired" && task.status !== "done" && (
+                            <StatusBtn
+                                status="done"
+                                updaterFunc={handleUpdateTaskStatus}
+                                taskId={task.id}
+                            />
                         )}
 
                         <ModifyModal task={task} />

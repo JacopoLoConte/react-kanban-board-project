@@ -6,14 +6,16 @@ import { Badge } from "react-bootstrap";
 export default function Columns({ title, statusClass }) {
     const { tasks } = React.useContext(AppContext);
 
+    // filtro per selezionare solo le tasks che hanno lo status che corrisponde alla classe della colonna
     const filteredTasks = tasks?.filter(task => task.status === statusClass)
 
     // AI coded solution that applies a class based on the current statusClass. Similar to the clsx library.
     const accent = {
         "to-do": "primary",
         "in-progress": "warning",
-        done: "success",
-    }[statusClass] || "secondary";
+        "done": "success",
+        "expired": "secondary"
+    }[statusClass];
 
     return (
         <section
