@@ -1,7 +1,7 @@
 import { Button, Modal, Form } from "react-bootstrap"
 import { useState, useContext } from "react";
 import { AppContext } from "../App";
-import StatusBtn from "./StatusBtn";
+
 
 export default function ModifyModal({ task }) {
     const { handleModifyTask, handleUpdateTaskStatus, today, date, setDate } = useContext(AppContext)
@@ -9,8 +9,14 @@ export default function ModifyModal({ task }) {
     const [text, setText] = useState(task.text)
     const [status, setStatus] = useState(task.status)
     
-    const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
+    const handleClose = () => {
+        setShow(false)
+        setDate(today)
+    };
+    const handleShow = () => {
+        setDate(today)
+        setShow(true)
+    };
 
     function handleModal (taskId, newText, newDate, newStatus, showSetter) {
         handleModifyTask(taskId, newText, newDate)

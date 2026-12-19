@@ -10,8 +10,14 @@ export default function NewTaskModal () {
     const [text, setText] = useState("");
     const [show, setShow] = useState(false);
 
-    const handleClose = () => setShow(false);
-    const handleShow = () => setShow(true);
+    const handleClose = () => {
+        setShow(false)
+        setDate(today)
+    };
+    const handleShow = () => {
+        setDate(today)
+        setShow(true)
+    };
     
     const handleSubmit = (e) => {
         e.preventDefault();
