@@ -18,10 +18,7 @@ export default function App() {
     const today = new Date().toISOString().slice(0, 10)
 
     const [date, setDate] = React.useState(today);
-    const expiredTasks = React.useMemo(
-        () => tasks.some(task => task.expiresAt ? task.expiresAt.toDate().toISOString().slice(0, 10) < today : false),
-        [tasks, today]
-    )
+    
 
     // funzione per aggiungere un task al database Firestore
     const handleAddTask = async (text, expiration) => {
@@ -152,7 +149,7 @@ export default function App() {
     }
 
     return (
-        <AppContext.Provider value={{ tasks, today, date, setDate, expiredTasks, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser, handleModifyTask }}>
+        <AppContext.Provider value={{ tasks, today, date, setDate, handleAddTask, handleUpdateTaskStatus, handleDeleteTask, handleLogout, handleLogin, currentUser, handleModifyTask }}>
             {currentUser ? (
                 <div className="min-vh-100 bg-body-tertiary">
                     <header className="bg-white border-bottom shadow-sm">
@@ -195,12 +192,10 @@ export default function App() {
                                 <Col xs={12} lg={4}>
                                     <Columns title="Done" statusClass="done" />
                                 </Col>
-                                { expiredTasks && 
-                                    <Col xs={12} lg={4}>
-                                        <Columns title="Expired" statusClass="expired"/>
-                                    </Col>
-                                
-                                }
+
+                                <Col xs={12} lg={4}>
+                                    <Columns title="Expired" statusClass="expired"/>
+                                </Col>
                             </Row>
                         </Container>
                     </main>
