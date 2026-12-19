@@ -3,7 +3,7 @@ import { Container, Row, Col } from "react-bootstrap";
 import Columns from "./components/Columns";
 import UserProfile from "./components/UserProfile";
 import LoginPage from "./components/LoginPage";
-import TaskModal from "./components/TaskModal";
+import NewTaskModal from "./components/NewTaskModal";
 import { collection, addDoc, serverTimestamp, Timestamp, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, where } from "firebase/firestore";
 import { db, auth, googleProvider } from "./firebase";
 import { signInWithPopup, signOut, onAuthStateChanged } from "firebase/auth"
@@ -173,7 +173,7 @@ export default function App() {
                                     <p className="small text-body-secondary text-uppercase fw-semibold mb-1">Stay focused</p>
                                     <div className="d-flex align-items-center gap-3">
                                         <h2 className="h4 fw-bold mb-0">Your tasks</h2>
-                                        <TaskModal />
+                                        <NewTaskModal />
                                     </div>
                                 </div>
                                 <span className="badge rounded-pill bg-white text-body border px-3 py-2">

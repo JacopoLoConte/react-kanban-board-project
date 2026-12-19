@@ -3,7 +3,7 @@ import { Button, Form, Modal } from "react-bootstrap";
 import { AppContext } from "../App";
 
 
-export default function TaskModal () {
+export default function NewTaskModal () {
     const { handleAddTask, today, date, setDate } = useContext(AppContext)
     
     
