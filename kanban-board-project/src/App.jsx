@@ -18,7 +18,10 @@ export default function App() {
     const today = new Date().toISOString().slice(0, 10)
 
     const [date, setDate] = React.useState(today);
-    const expiredTasks = tasks.some(task => task.expiresAt ? task.expiresAt.toDate().toISOString().slice(0, 10) < today : false)
+    const expiredTasks = React.useMemo(
+        () => tasks.some(task => task.expiresAt ? task.expiresAt.toDate().toISOString().slice(0, 10) < today : false),
+        [tasks, today]
+    )
 
     // funzione per aggiungere un task al database Firestore
     const handleAddTask = async (text, expiration) => {
@@ -47,11 +50,12 @@ export default function App() {
         }
     }
     // funzione per modificare il testo della task
-    const handleModifyTask = async (taskId, newText) => {
+    const handleModifyTask = async (taskId, newText, newDate) => {
         try {
             const taskRef = doc(db, "tasks", taskId);
             await updateDoc(taskRef, {
-                text: newText
+                text: newText,
+                expiresAt: Timestamp.fromDate(new Date(newDate))
             })
         } catch (err) {
             console.error("Error updating document: ", err)
