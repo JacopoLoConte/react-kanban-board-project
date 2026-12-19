@@ -53,7 +53,7 @@ export default function ModifyModal({ task }) {
                         <Form.Control
                             type="date"
                             aria-label="New expiration date"
-                            min={today}
+                        
                             value={date}
                             onChange={(e) => setDate(e.target.value)}
                         />
